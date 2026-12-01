@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Portafolio de Braulio Figueroa, estudiante de Diseño: objetos interactivos, electrónica y programación.">
+<title>Braulio Figueroa — Diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Doto:wght@900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: juguete electrónico de los 80, jugable pero ordenado.
+   IDEA: la página se comporta como un aparato de bolsillo: carcasa de plástico, pantalla LCD, botones que se hunden.
+   PICTURE: la portada es el aparato, con tu nombre en una matriz LCD de 5x7 puntos que responde al cursor y a la cruceta.
+   COLOUR and TYPE: plástico crema, panel negro, verde LCD; botones rojo, azul y amarillo. Rótulos en Archivo Black cursiva, LCD en Doto, texto en Instrument Sans.
+   LAYOUT: portada-aparato arriba; el resto sobrio, con detalles del juguete (designadores, años LCD, marcos negros, LEDs). */
+:root {
+  --plastico: #EFEBE0;      /* carcasa */
+  --tinta: #1a1a18;
+  --suave: #5f5a4c;
+  --linea: #d8d1bd;
+  --panel: #1f2021;         /* panel de control */
+  --panel-texto: #EFEBE0;
+  --panel-suave: #b9b19c;
+  --lcd: #A3B18A;
+  --lcd-tinta: #1f2819;
+  --rojo: #D0342C;
+  --azul: #2F6EC4;
+  --amarillo: #E8B923;
+  --verde-led: #3F8F5A;
+  --cobre: #9a5a24;
+  --fondo-img: #d9d2bf;
+
+  --f-rotulo: "Archivo Black", "Arial Black", Impact, sans-serif;
+  --f-lcd: "Doto", "JetBrains Mono", ui-monospace, monospace;
+  --f-texto: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --ancho: 1120px;
+  --lectura: 64ch;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --plastico: #17181a; --tinta: #EFEBE0; --suave: #a9a28f; --linea: #2c2d2f;
+    --panel: #0e0f10; --cobre: #d4915a; --fondo-img: #26282a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --plastico: #17181a; --tinta: #EFEBE0; --suave: #a9a28f; --linea: #2c2d2f;
+  --panel: #0e0f10; --cobre: #d4915a; --fondo-img: #26282a;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--plastico); color: var(--tinta);
+  font-family: var(--f-texto); font-size: 17px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+  transition: background .25s, color .25s;
+}
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.contenedor {
+  max-width: var(--ancho); margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.etiqueta { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.rotulo { font-family: var(--f-rotulo); font-style: italic; text-transform: uppercase; letter-spacing: .01em; font-weight: 400; }
+.dz { font-family: var(--f-mono); font-size: 13px; color: var(--cobre); }
+.seg {
+  font-family: var(--f-lcd); font-weight: 900; font-size: 16px; line-height: 1.3;
+  background: var(--lcd); color: var(--lcd-tinta); padding: 2px 8px; border-radius: 3px;
+  letter-spacing: .06em; white-space: nowrap;
+}
+
+/* Botón de juguete: se hunde al apretarlo */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; cursor: pointer; text-decoration: none;
+  font-family: var(--f-rotulo); font-size: 13px; letter-spacing: .02em; text-transform: uppercase;
+  color: #fff; background: var(--rojo); border-radius: 7px;
+  padding: 10px 14px; min-height: 40px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.32);
+  transition: transform .05s, box-shadow .05s, filter .15s;
+}
+.boton:hover { filter: brightness(1.08); }
+.boton:active, .boton.apretado { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.32); }
+.boton.azul { background: var(--azul); }
+.boton.amarillo { background: var(--amarillo); color: #3a2c00; }
+.boton.lcd { background: var(--lcd); color: var(--lcd-tinta); }
+
+/* Rejilla de parlante */
+.rejilla { display: grid; gap: 6px; padding-block: 18px; }
+.rejilla span { height: 5px; border-radius: 3px; background: var(--linea); }
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--plastico); border-bottom: 1px solid var(--linea);
+  transition: background .25s;
+}
+.encabezado .contenedor { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 12px; }
+.marca { font-weight: 600; font-size: 18px; text-decoration: none; }
+.marca span { color: var(--cobre); }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav .boton { font-size: 12px; padding: 8px 12px; min-height: 36px; }
+
+/* ---------- Portada: el aparato ---------- */
+.intro { padding-block: 40px 56px; }
+.aparato {
+  background: var(--panel); border-radius: 26px; padding: 16px;
+  border: 8px solid #E7E1D0; box-shadow: 0 6px 0 rgba(0,0,0,.18);
+  max-width: 880px;
+}
+:root[data-theme="dark"] .aparato { border-color: #2c2d2f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aparato { border-color: #2c2d2f; } }
+.aparato-marca { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 4px 12px; color: var(--panel-suave); font-size: 13px; }
+.pantalla { background: var(--lcd); border-radius: 6px; padding: 8px; box-shadow: inset 0 2px 0 rgba(0,0,0,.25); }
+.pantalla canvas { display: block; width: 100%; height: clamp(130px, 24vw, 200px); cursor: crosshair; }
+.controles { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; margin-top: 16px; }
+.cruceta { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); gap: 3px; }
+.cruceta .boton { padding: 0; min-height: 0; font-size: 14px; }
+.cruceta .centro { background: #111; border-radius: 6px; }
+.controles-centro { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.controles-centro .rotulo { color: var(--panel-texto); font-size: clamp(14px, 2vw, 18px); }
+.pista { font-family: var(--f-mono); font-size: 12px; color: var(--panel-suave); }
+.controles-der { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.boton-a { width: 52px; height: 52px; border-radius: 50%; font-size: 17px; padding: 0; }
+.boton-sonido { font-size: 11px; padding: 5px 10px; min-height: 0; }
+.boton-sonido { gap: 6px; }
+.led-sonido { width: 8px; height: 8px; border-radius: 50%; background: #8a1d17; box-shadow: inset 0 -1px 0 rgba(0,0,0,.3); animation: parpadeo 1.6s ease-in-out infinite; }
+.boton-sonido[aria-pressed="true"] .led-sonido { background: #3FD06A; box-shadow: 0 0 6px #3FD06A; animation: none; }
+@keyframes parpadeo { 0%, 100% { background: #8a1d17; } 50% { background: #ff4a3d; box-shadow: 0 0 6px #ff4a3d; } }
+@media (prefers-reduced-motion: reduce) { .led-sonido { animation: none; background: #ff4a3d; } }
+.interruptor {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: none; border: 0; padding: 4px;
+  font-family: var(--f-mono); font-size: 12px; color: var(--panel-suave);
+}
+.interruptor .riel { width: 40px; height: 18px; background: #0b0b0b; border-radius: 4px; position: relative; border: 1px solid #3a3a3a; }
+.interruptor .riel i { position: absolute; top: 2px; left: 2px; width: 16px; height: 12px; background: #c9c9c9; border-radius: 2px; transition: left .15s; }
+.interruptor[aria-checked="true"] .riel i { left: 20px; }
+.intro-texto { margin-top: 28px; max-width: 58ch; }
+.intro-texto p { margin: 0; color: var(--suave); font-size: 18px; }
+.intro-texto .boton { margin-top: 18px; }
+
+/* ---------- Índice ---------- */
+.indice { padding-block: 0 72px; }
+.indice-cabecera { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--tinta); }
+.indice-cabecera h2 { margin: 0; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.05; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.fila {
+  display: grid; grid-template-columns: 36px 96px minmax(0, 1fr) auto auto;
+  gap: 20px; align-items: center; padding: 16px 10px;
+  border-bottom: 1px solid var(--linea); text-decoration: none; border-radius: 8px;
+  transition: background .15s;
+}
+.fila img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; background: var(--fondo-img); border: 4px solid var(--panel); border-radius: 6px; }
+.fila h3 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.fila p { margin: 4px 0 0; color: var(--suave); font-size: 15px; }
+.fila .play { width: 34px; min-height: 30px; padding: 0; font-size: 12px; pointer-events: none; }
+.fila:hover, .fila.sel { background: color-mix(in srgb, var(--lcd) 30%, transparent); }
+
+/* ---------- Proyecto ---------- */
+.proyecto { padding-block: 24px 72px; scroll-margin-top: 64px; }
+.proyecto-cabecera { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: end; margin-bottom: 40px; }
+.placa-id { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.proyecto-cabecera h2 {
+  font-family: var(--f-lcd); font-weight: 900;
+  font-size: clamp(40px, 6.5vw, 84px); line-height: 1; letter-spacing: -.01em;
+  margin: 0 0 20px; text-wrap: balance;
+}
+.bajada { font-size: 20px; line-height: 1.45; margin: 0; max-width: 34ch; }
+.portada { margin: 0; border: 8px solid var(--panel); border-radius: 12px; overflow: hidden; background: var(--fondo-img); }
+.portada img { width: 100%; }
+
+.ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 40px; }
+.ficha > div { background: var(--panel); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.ficha dt { margin-bottom: 4px; color: var(--panel-suave); }
+.ficha dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--panel-texto); }
+.ficha > .modulo-lcd { background: var(--lcd); }
+.ficha > .modulo-lcd dt { color: #3b4730; }
+.ficha > .modulo-lcd dd { color: var(--lcd-tinta); }
+
+.cuerpo { display: grid; grid-template-columns: 220px minmax(0, var(--lectura)); gap: 48px; margin-bottom: 40px; }
+.cuerpo h3 { margin: 4px 0 0; }
+.cuerpo p { margin: 0 0 1.1em; }
+.sin-titulo > div { grid-column: 2; }
+
+/* Panel de concepto: como el panel de control del aparato */
+.concepto { margin-bottom: 40px; }
+.concepto .interior { background: var(--panel); color: var(--panel-texto); border-radius: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.concepto .celda { padding: 32px; min-width: 0; }
+.concepto .celda + .celda { border-left: 1px dashed #3a3b3d; }
+.concepto .etiqueta {
+  display: inline-block; margin: 0; padding: 4px 10px; border-radius: 6px;
+  font-family: var(--f-rotulo); font-size: 11px; letter-spacing: .03em; color: #fff;
+  background: var(--rojo); box-shadow: 0 3px 0 rgba(0,0,0,.35);
+}
+.concepto .celda + .celda .etiqueta { background: var(--azul); }
+.concepto h4 { font-family: var(--f-rotulo); font-style: italic; text-transform: uppercase; font-weight: 400; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.1; margin: 16px 0 10px; }
+.concepto p:not(.etiqueta) { margin: 0; max-width: 42ch; color: var(--panel-suave); }
+
+/* Galería: fotos con marco negro, como la pantalla del aparato */
+.galeria { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-bottom: 48px; }
+.galeria figure { margin: 0; min-width: 0; }
+.galeria video, .galeria img { width: 100%; background: var(--fondo-img); border: 6px solid var(--panel); border-radius: 10px; }
+.galeria figcaption { margin-top: 8px; font-family: var(--f-mono); font-size: 13px; color: var(--suave); }
+.g-video { grid-column: span 5; }
+.g-video video { aspect-ratio: 9 / 16; object-fit: cover; }
+.g-video img { width: 100%; }
+.g-texto { grid-column: span 7; align-self: end; padding-left: 24px; }
+.g-texto p { max-width: 42ch; margin: 0 0 1em; }
+.g-a, .g-b, .g-c { grid-column: span 4; }
+.g-a img, .g-b img, .g-b video, .g-c video { aspect-ratio: 9 / 16; object-fit: cover; }
+.g-h3 { grid-column: span 4; }
+.g-h2 { grid-column: span 6; }
+.g-h3 img, .g-h2 img { aspect-ratio: 3 / 2; object-fit: cover; }
+.g-esquema { grid-column: 1 / -1; }
+.g-completa { grid-column: 1 / -1; }
+.mx-7 { grid-column: span 7; }
+.mx-5 { grid-column: span 5; }
+.mx-3 { grid-column: span 4; }
+.mx-7 img { aspect-ratio: 4 / 3; object-fit: cover; }
+.mx-5 video { aspect-ratio: .94; object-fit: cover; }
+.mx-3 img { aspect-ratio: 3 / 4; object-fit: cover; }
+.g-esquema img { background: #fff; }
+.j-alto { grid-column: span 4; }
+.j-ancho { grid-column: span 8; }
+.j-alto img, .j-alto video { aspect-ratio: 3 / 4; object-fit: cover; }
+.j-ancho img, .j-ancho video { aspect-ratio: 1.5; object-fit: cover; }
+.m-ancho { grid-column: span 8; }
+.m-alto { grid-column: span 4; }
+.m-ancho img { aspect-ratio: 4 / 3; object-fit: cover; }
+.m-alto img, .m-alto video { aspect-ratio: .652; object-fit: cover; object-position: 50% 60%; }
+
+/* Componentes: bandeja de piezas con LEDs */
+.bom { margin-bottom: 0; }
+.bom-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; border-top: 1px solid var(--linea); }
+.bom-lista li { padding-block: 10px; border-bottom: 1px solid var(--linea); font-size: 15px; min-width: 0; display: flex; gap: 12px; align-items: baseline; }
+.bom-lista li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--verde-led); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); transform: translateY(1px); }
+.bom-lista li:nth-child(3n+2)::before { background: var(--rojo); }
+.bom-lista li:nth-child(3n)::before { background: var(--amarillo); }
+
+/* ---------- Sobre mí ---------- */
+.sobre-mi, .contacto { padding-block: 24px 56px; scroll-margin-top: 64px; }
+.sobre-mi h2, .contacto h2 { margin: 0; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.05; }
+.sobre-mi .cuerpo, .contacto .cuerpo { margin-bottom: 0; }
+.habilidades { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 4px 0 0; }
+
+/* ---------- Contacto ---------- */
+.consola { background: var(--panel); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+.consola-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.consola .lcd-texto {
+  background: var(--lcd); color: var(--lcd-tinta); border-radius: 5px; padding: 10px 12px;
+  font-family: var(--f-mono); font-size: 15px; overflow-wrap: anywhere; min-width: 0; flex: 1 1 260px;
+  box-shadow: inset 0 2px 0 rgba(0,0,0,.2); user-select: all;
+}
+.consola .etiqueta { color: var(--panel-suave); }
+
+/* ---------- Pie ---------- */
+.pie { padding-bottom: 28px; }
+.pie .placa-final { background: #141414; color: #EFEBE0; border-radius: 8px; padding: 12px 16px; display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pie .placa-final .rotulo { font-size: clamp(14px, 2vw, 18px); }
+.pie a { color: #EFEBE0; font-family: var(--f-mono); font-size: 12px; text-decoration: none; letter-spacing: .06em; text-transform: uppercase; }
+
+/* ---------- Detalles de juguete ---------- */
+/* Segmentos fantasma: el "8888" apagado detrás de cada número LCD */
+.seg { position: relative; display: inline-block; }
+.seg .fantasma { position: absolute; inset: 2px 8px; color: rgba(31,40,25,.13); pointer-events: none; }
+.seg .valor { position: relative; }
+.marcador { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.marcador .seg { font-size: 20px; }
+.nota-lcd { position: relative; display: inline-block; font-family: var(--f-lcd); font-weight: 900; font-size: 30px; line-height: 1.1; margin-right: 6px; vertical-align: -4px; }
+.nota-lcd .fantasma { position: absolute; left: 0; color: rgba(31,40,25,.13); }
+.nota-lcd .valor { position: relative; }
+/* Tornillos en las esquinas de los paneles */
+.aparato, .concepto .interior, .consola {
+  background-image:
+    radial-gradient(circle, #8a8a8a 0 2.6px, #3a3a3a 3px 3.8px, transparent 4.2px),
+    radial-gradient(circle, #8a8a8a 0 2.6px, #3a3a3a 3px 3.8px, transparent 4.2px),
+    radial-gradient(circle, #8a8a8a 0 2.6px, #3a3a3a 3px 3.8px, transparent 4.2px),
+    radial-gradient(circle, #8a8a8a 0 2.6px, #3a3a3a 3px 3.8px, transparent 4.2px);
+  background-size: 10px 10px; background-repeat: no-repeat;
+  background-position: 5px 5px, calc(100% - 5px) 5px, 5px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px);
+}
+.ficha > div:not(.modulo-lcd) {
+  background-image: radial-gradient(circle, #7a7a7a 0 2.4px, #3a3a3a 2.8px 3.5px, transparent 3.9px);
+  background-size: 9px 9px; background-repeat: no-repeat; background-position: calc(100% - 6px) 6px;
+}
+/* Separador tipo cancha */
+.cancha {
+  position: relative; z-index: 1; height: 30px; margin-block: 8px;
+  background: repeating-linear-gradient(90deg, transparent 0 58px, rgba(255,255,255,.7) 58px 60px), #3B8A4A;
+  border-block: 3px solid #2c6b38;
+}
+.cancha::before, .cancha::after { content: ""; position: absolute; top: 0; bottom: 0; width: max(40px, 4vw); background: #2f7a3e; }
+.cancha::before { left: 0; } .cancha::after { right: 0; }
+/* Libros cayendo (fondo) y pila de libros (pie) */
+#libros { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.encabezado { z-index: 5; } main, .pie { position: relative; z-index: 1; }
+/* La franja ocupa 124px en la página; el lienzo sube por detrás para que las torres de las orillas crezcan por los márgenes */
+.franja-pila { position: relative; z-index: 0; height: 124px; margin-top: 24px; }
+#pila { position: absolute; left: 0; right: 0; bottom: 0; display: block; width: 100%; height: 820px; pointer-events: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .proyecto-cabecera { grid-template-columns: 1fr; gap: 28px; margin-bottom: 32px; }
+  .cuerpo { grid-template-columns: 1fr; gap: 12px; }
+  .sin-titulo > div { grid-column: auto; }
+  .concepto .interior { grid-template-columns: 1fr; }
+  .concepto .celda + .celda { border-left: 0; border-top: 1px dashed #3a3b3d; }
+  .g-video, .g-texto { grid-column: 1 / -1; }
+  .g-texto { padding-left: 0; }
+  .g-a, .g-b, .g-c, .g-h3, .g-h2 { grid-column: span 6; }
+  .g-a, .g-h3.g-ancha { grid-column: 1 / -1; }
+  .g-a img { aspect-ratio: 4 / 5; }
+  .j-alto, .j-ancho, .m-ancho, .m-alto { grid-column: 1 / -1; }
+  .mx-7, .mx-5 { grid-column: 1 / -1; }
+  .mx-3 { grid-column: span 6; }
+  .mx-5 video { aspect-ratio: 1; }
+  .m-ancho img, .m-alto img, .m-alto video, .j-alto img, .j-alto video, .j-ancho img, .j-ancho video { aspect-ratio: auto; }
+  .fila { grid-template-columns: 30px 80px minmax(0, 1fr) auto; gap: 14px; }
+  .fila .play { display: none; }
+}
+@media (max-width: 560px) {
+  .intro { padding-top: 20px; }
+  .aparato { padding: 12px; border-width: 6px; border-radius: 20px; }
+  .controles { grid-template-columns: auto auto; justify-content: space-between; }
+  .controles-centro { display: none; }
+  .cruceta { grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); }
+  .bom-lista { grid-template-columns: 1fr; }
+  .fila { grid-template-columns: 64px minmax(0, 1fr); padding-inline: 4px; }
+  .fila .dz { display: none; }
+  .fila .seg { grid-column: 2; justify-self: start; margin-top: -6px; }
+  .fila h3 { font-size: 19px; }
+  .concepto .celda { padding: 24px 20px; }
+  .nav .boton { font-size: 11px; padding: 7px 9px; }
+}
+</style>
+</head>
+<body>
+<canvas id="libros" aria-hidden="true"></canvas>
+
+<header class="encabezado">
+  <div class="contenedor">
+    <a class="marca" href="#inicio">Braulio Figueroa<span>.</span></a>
+    <nav class="nav" aria-label="Principal">
+      <a class="boton" href="#proyectos" data-nota="523">Proyectos</a>
+      <a class="boton azul" href="#sobre-mi" data-nota="659">Sobre mí</a>
+      <a class="boton amarillo" href="#contacto" data-nota="784">Contacto</a>
+      <a class="boton lcd" href="media/braulio-figueroa-cv.pdf" target="_blank" rel="noopener" data-nota="1047">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+
+  <!-- PORTADA: el aparato -->
+  <section class="intro contenedor">
+    <h1 class="oculto">Braulio Figueroa</h1>
+    <div class="aparato" id="aparato">
+      <div class="aparato-marca"><span class="rotulo">Portafolio</span><span class="etiqueta" style="color:inherit">Diseño · UDP</span></div>
+      <div class="pantalla"><canvas id="lcd" role="img" aria-label="Pantalla LCD con el nombre Braulio Figueroa"></canvas></div>
+      <div class="controles">
+        <div class="cruceta" role="group" aria-label="Cruceta para recorrer proyectos">
+          <span></span><button class="boton" type="button" data-paso="-1" aria-label="Proyecto anterior">▲</button><span></span>
+          <button class="boton" type="button" data-paso="-1" aria-label="Proyecto anterior">◀</button><span class="centro"></span><button class="boton" type="button" data-paso="1" aria-label="Proyecto siguiente">▶</button>
+          <span></span><button class="boton" type="button" data-paso="1" aria-label="Proyecto siguiente">▼</button><span></span>
+        </div>
+        <div class="controles-centro">
+          <span class="rotulo">Objetos que responden</span>
+          <span class="pista" id="pista">Usa la cruceta o las flechas ← →</span>
+        </div>
+        <div class="controles-der">
+          <button class="boton azul boton-a" type="button" id="boton-a" aria-label="Abrir el proyecto en pantalla">A</button>
+          <button class="boton amarillo boton-sonido" type="button" id="sonido" aria-pressed="false"><span class="led-sonido" aria-hidden="true"></span><span id="sonido-texto">Sound off</span></button>
+          <button class="interruptor" type="button" id="tema" role="switch" aria-checked="false" aria-label="Modo oscuro">☀<span class="riel"><i></i></span>☾</button>
+        </div>
+      </div>
+    </div>
+    <div class="intro-texto">
+      <p>Estudiante de cuarto año de Diseño, con formación en diseño gráfico y experiencia en electrónica, programación de microcontroladores y prototipado de objetos interactivos.</p>
+      <a class="boton azul" href="https://github.com/brauliofigueroa2001" target="_blank" rel="noopener">GitHub ▶</a>
+    </div>
+  </section>
+
+  <!-- ÍNDICE: duplica un <li> por cada proyecto nuevo -->
+  <section class="indice contenedor" id="proyectos" aria-labelledby="titulo-proyectos">
+    <div class="indice-cabecera">
+      <h2 class="rotulo" id="titulo-proyectos">Proyectos</h2>
+      <p class="marcador"><span class="etiqueta">Proyectos</span><span class="seg">04</span></p>
+    </div>
+    <ul class="lista">
+      <li>
+        <a class="fila" href="#maquina-asombrosa">
+          <span class="dz">U1</span>
+          <img src="media/maquina-frente.jpg" alt="">
+          <div><h3>Máquina Asombrosa</h3><p>Máquina sentimental · Objeto interactivo</p></div>
+          <span class="seg">2025</span>
+          <span class="boton play" aria-hidden="true">▶</span>
+        </a>
+      </li>
+      <li>
+        <a class="fila" href="#juanito-la-jaiba">
+          <span class="dz">U2</span>
+          <img src="media/juanito-final.jpg" alt="">
+          <div><h3>Juanito la Jaiba</h3><p>Máquina de saludo · Objeto interactivo</p></div>
+          <span class="seg">2025</span>
+          <span class="boton play" aria-hidden="true">▶</span>
+        </a>
+      </li>
+      <li>
+        <a class="fila" href="#meowtech">
+          <span class="dz">U3</span>
+          <img src="media/meowtech-portada.jpg" alt="">
+          <div><h3>MeowTech</h3><p>Juguete interactivo para gatos · Electrónica análoga</p></div>
+          <span class="seg">2025</span>
+          <span class="boton play" aria-hidden="true">▶</span>
+        </a>
+      </li>
+      <li>
+        <a class="fila" href="#la-voz-de-las-plantas">
+          <span class="dz">U4</span>
+          <img src="media/plantas-portada.jpg" alt="">
+          <div><h3>La Voz de las Plantas</h3><p>Bio-sonificación · Visualización generativa</p></div>
+          <span class="seg">2026</span>
+          <span class="boton play" aria-hidden="true">▶</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <!-- PROYECTO: copia todo este <article> para cada proyecto -->
+  <article class="proyecto" id="maquina-asombrosa">
+    <div class="contenedor">
+
+      <header class="proyecto-cabecera">
+        <div>
+          <p class="placa-id"><span class="dz">U1</span><span class="seg">2025</span><span class="etiqueta">Proyecto de examen</span></p>
+          <h2>Máquina Asombrosa</h2>
+          <p class="bajada">Una tragamonedas que promete mucho y entrega humo. Literalmente.</p>
+        </div>
+        <figure class="portada" style="margin:0">
+          <img src="media/maquina-frente.jpg" width="960" height="1280"
+               alt="Máquina Asombrosa: carcasa gris con forma de tragamonedas, gráfica azul y roja con notas musicales, parlante al frente y manivela de bola roja al costado.">
+        </figure>
+      </header>
+
+      <dl class="ficha">
+        <div><dt class="etiqueta">Proyecto</dt><dd>Máquina sentimental que represente una figura literaria</dd></div>
+        <div><dt class="etiqueta">Figura</dt><dd>Anticlímax</dd></div>
+        <div><dt class="etiqueta">Equipo</dt><dd>Braulio Figueroa, Camila Parada, Félix Rodríguez, Miguel Vera</dd></div>
+        <div><dt class="etiqueta">Código</dt><dd>C++ sobre Arduino R4 Minima</dd></div>
+        <div class="modulo-lcd"><dt class="etiqueta">Evaluación</dt><dd><span class="nota-lcd" aria-hidden="true"><span class="fantasma">8,8</span><span class="valor">7,0</span></span>Nota máxima en el examen final</dd></div>
+      </dl>
+
+      <section class="cuerpo sin-titulo">
+        <div>
+          <p>El proyecto consiste en una máquina sentimental que representa una figura literaria. Su eje es involucrar al usuario y generar una respuesta en la interacción entre ambas partes: objeto y emoción, acción y reacción, causa y efecto.</p>
+          <p>La Máquina Asombrosa se parece a una máquina tragamonedas. No tiene ninguna invitación ni promesa evidente, pero te llama a girar su manivela y ver qué pasa.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="concepto" aria-label="Concepto">
+      <div class="contenedor">
+        <div class="interior">
+          <div class="celda">
+            <p class="etiqueta">Figura retórica</p>
+            <h4>Anticlímax</h4>
+            <p>Una decepción abrupta al final de una oración, pasaje o trama: de lo importante o tenso a algo trivial, insignificante o cómico. Queremos decepcionar al usuario, y mientras más expectativa tenga, más se defraudará.</p>
+          </div>
+          <div class="celda">
+            <p class="etiqueta">Concepto</p>
+            <h4>Vender humo</h4>
+            <p>Ofrecer algo de escaso o nulo valor haciéndolo pasar por algo de mucho valor. La máquina toma la expresión al pie de la letra: una transacción en la que recibes humo. Todo en ella genera expectativa para después defraudarla.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="contenedor">
+      <div class="galeria">
+        <figure class="g-video">
+          <video src="media/maquina-funcionando.mp4" poster="media/maquina-funcionando-poster.jpg"
+                 controls playsinline preload="metadata" width="720" height="1280"></video>
+          <figcaption>La máquina funcionando.</figcaption>
+        </figure>
+        <div class="g-texto">
+          <p>El encoder rotatorio lee el giro de la manivela. Luces, sonido y vibración construyen la expectativa; el módulo humidificador entrega el humo.</p>
+          <a class="boton enlace" href="https://github.com/disenoUDP/dis8645-2025-2-proyectos/tree/main/00-examen/grupo-05" target="_blank" rel="noopener">Ver el desarrollo en GitHub ▶</a>
+        </div>
+
+        <figure class="g-completa">
+          <img src="media/maquina-esquematico-visual.jpg" width="1800" height="1128" style="background:#000"
+               alt="Esquemático visual: Arduino UNO R4 Minima conectado con cables de colores a cinco LEDs con resistencias, el encoder rotatorio, el módulo MP3 con su parlante, el módulo humidificador y el módulo de motor vibrador.">
+          <figcaption>Esquemático visual: cómo se conecta cada componente al Arduino.</figcaption>
+        </figure>
+        <figure class="g-completa">
+          <video class="bucle" src="media/maquina-avances.mp4" poster="media/maquina-avances-poster.jpg"
+                 muted loop playsinline preload="none" width="1400" height="406" style="background:#000"></video>
+          <figcaption>Primeras pruebas por separado: humidificador, LEDs y motor de vibración.</figcaption>
+        </figure>
+        <figure class="mx-7">
+          <img src="media/maquina-leds-armado.jpg" width="1400" height="1050"
+               alt="Placa perforada con filas de LEDs rojos, azules, verdes, amarillos y blancos, conectada con caimanes a una batería de 9 V.">
+          <figcaption>Armado de la placa de LEDs.</figcaption>
+        </figure>
+        <figure class="mx-5">
+          <video class="bucle" src="media/maquina-leds-funcionan.mp4" poster="media/maquina-leds-funcionan-poster.jpg"
+                 muted loop playsinline preload="none" width="600" height="600"></video>
+          <figcaption>LEDs funcionando.</figcaption>
+        </figure>
+        <figure class="mx-3">
+          <img src="media/maquina-motor.jpg" width="751" height="1000"
+               alt="Motor de vibración de mando reutilizado, conectado con cables rojo y negro a un módulo de motor vibrador.">
+          <figcaption>Motor de vibración conectado a su módulo.</figcaption>
+        </figure>
+        <figure class="mx-3">
+          <img src="media/maquina-mp3.jpg" width="720" height="1280"
+               alt="Módulo reproductor MP3 soldado en una placa perforada, junto a una placa de alimentación USB-C, con cables de colores.">
+          <figcaption>Módulo MP3 y alimentación por USB-C.</figcaption>
+        </figure>
+        <figure class="mx-3">
+          <img src="media/maquina-humo.jpg" width="544" height="422"
+               alt="Módulo humidificador encendido con luz azul, conectado por USB-C y unido por cables a su disco piezoeléctrico.">
+          <figcaption>Módulo humidificador encendido.</figcaption>
+        </figure>
+        <figure class="m-ancho">
+          <img src="media/maquina-componentes.jpg" width="1600" height="1200"
+               alt="Componentes de la máquina conectados sobre la mesa: Arduino, encoder rotatorio, placa con LEDs de colores, módulo MP3, módulo humidificador, motor vibrador y parlante.">
+          <figcaption>Todos los componentes conectados antes del montaje.</figcaption>
+        </figure>
+        <figure class="m-alto">
+          <video class="bucle" src="media/prototipo-caja.mp4" poster="media/prototipo-caja-poster.jpg"
+                 muted loop playsinline preload="none" width="540" height="960"></video>
+          <figcaption>Prueba del motor vibrador en caja impresa.</figcaption>
+        </figure>
+        <figure class="g-c">
+          <video class="bucle" src="media/prototipo-mesa.mp4" poster="media/prototipo-mesa-poster.jpg"
+                 muted loop playsinline preload="none" width="480" height="848"></video>
+          <figcaption>Prototipo en mesa: todos los componentes funcionando juntos.</figcaption>
+        </figure>
+        <figure class="g-b">
+          <img src="media/maquina-interior.jpg" width="899" height="1599"
+               alt="Interior de la carcasa: placa perforada, protoboard, parlante y cables etiquetados.">
+          <figcaption>Interior: placa, parlante y cableado etiquetado.</figcaption>
+        </figure>
+        <figure class="g-a">
+          <img src="media/maquina-montaje.jpg" width="750" height="1195"
+               alt="Carcasa blanca abierta con la placa de LEDs y el encoder montados, y el Arduino, el módulo MP3 y el parlante conectados fuera.">
+          <figcaption>Montaje de la electrónica en la carcasa.</figcaption>
+        </figure>
+      </div>
+      <section class="cuerpo bom">
+        <h3 class="etiqueta">Componentes utilizados</h3>
+        <ul class="bom-lista">
+            <li>Arduino UNO R4 Minima</li>
+            <li>Mini protoboard 400 puntos</li>
+            <li>Cables Dupont</li>
+            <li>Encoder rotatorio KY-040</li>
+            <li>Módulo reproductor MP3</li>
+            <li>Motor vibrador PWM</li>
+            <li>Motor de vibración de mando Xbox 360 (reutilizado)</li>
+            <li>Mini humidificador USB-C 5 V</li>
+            <li>Micro servomotor SG90</li>
+            <li>Mini parlante 3 W</li>
+            <li>LEDs 10 mm</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  <div class="cancha" aria-hidden="true"></div>
+
+  <!-- PROYECTO: Juanito la Jaiba -->
+  <article class="proyecto" id="juanito-la-jaiba">
+    <div class="contenedor">
+
+      <header class="proyecto-cabecera">
+        <div>
+          <p class="placa-id"><span class="dz">U2</span><span class="seg">2025</span><span class="etiqueta">Proyecto</span></p>
+          <h2>Juanito la Jaiba</h2>
+          <p class="bajada">Una máquina de saludo: te sigue con la mirada y, si te acercas, te transporta a la playa.</p>
+        </div>
+        <figure class="portada" style="margin:0; background:#343c4a">
+          <img src="media/juanito-portada.jpg" width="1170" height="880"
+               alt="Modelo 3D de Juanito la Jaiba: un cangrejo rojo con ojos y tenazas sobre una base gris que aloja el sensor ultrasónico y el Arduino.">
+        </figure>
+      </header>
+
+      <dl class="ficha">
+        <div><dt class="etiqueta">Proyecto</dt><dd>Una «caja negra» que pueda saludar</dd></div>
+        <div><dt class="etiqueta">Sensor</dt><dd>Radar con ultrasónico HC-SR04 sobre servomotor SG90</dd></div>
+        <div><dt class="etiqueta">Equipo</dt><dd>Braulio Figueroa, Bernardita Lobo, José Morales, Camila Parada, Francisco Stephens</dd></div>
+        <div><dt class="etiqueta">Código</dt><dd>C++ sobre Arduino</dd></div>
+      </dl>
+
+      <section class="cuerpo sin-titulo">
+        <div>
+          <p>El proyecto se centra en desarrollar una «caja negra» que pueda saludar. A partir de esa definición ahondamos en el sentido de un saludo, ya no como una actividad humana sino como una interacción que se puede emitir con otros sujetos u objetos, como una inteligencia artificial. La idea es crear una experiencia que explore la interacción de un saludo con un sitio.</p>
+          <p>La máquina es un dispositivo funcional pensado para una persona a la vez. Detecta su presencia con un «radar»: un sensor ultrasónico HC-SR04 montado sobre un servomotor SG90 que rota continuamente de 0 a 180 grados.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="concepto" aria-label="Concepto">
+      <div class="contenedor">
+        <div class="interior">
+          <div class="celda">
+            <p class="etiqueta">Pregunta</p>
+            <h4>¿Podemos saludar a un lugar?</h4>
+            <p>Un saludo es un acto en que alguien hace notar su presencia a otro. Aquí el que saluda es un objeto, y lo que responde es un sitio: la costa.</p>
+          </div>
+          <div class="celda">
+            <p class="etiqueta">Forma</p>
+            <h4>Cangrejo y concha</h4>
+            <p>El cangrejo, criatura de la costa en todo Chile, aloja el radar, los ojos y el Arduino. La concha toma el mito de escuchar el mar en ella y emite sonidos reales de playas chilenas: ambiente, gritos, pájaros y gaviotas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="contenedor">
+      <div class="galeria">
+        <figure class="g-video">
+          <img src="media/juanito-final.jpg" width="645" height="819"
+               alt="Juanito la Jaiba terminado: cangrejo rojo con ojos blancos sobre una base gris que deja ver el sensor ultrasónico.">
+          <figcaption>Juanito la Jaiba armado: el cangrejo sobre la base del radar.</figcaption>
+        </figure>
+        <div class="g-texto">
+          <p>Cuando alguien entra al rango de reconocimiento, que combina la rotación del servomotor con la distancia del ultrasónico, los ojos se mueven y siguen a la persona gracias a un segundo servomotor. A 15 cm del dispositivo, la concha, que lleva un módulo reproductor MP3 DFPlayer Mini, emite sonidos al azar hasta que la persona se aleja.</p>
+          <a class="boton enlace" href="https://github.com/brauliofigueroa2001/dis8645-2025-02-procesos/tree/main/00-proyecto-02/grupo-04" target="_blank" rel="noopener">Ver el desarrollo en GitHub ▶</a>
+        </div>
+
+        <figure class="j-alto">
+          <video class="bucle" src="media/juanito-1-radar.mp4" poster="media/juanito-1-radar-poster.jpg"
+                 muted loop playsinline preload="none" width="490" height="654"></video>
+          <figcaption>Prueba del radar: ultrasónico sobre servomotor.</figcaption>
+        </figure>
+        <figure class="j-ancho">
+          <video class="bucle" src="media/juanito-2-ojos.mp4" poster="media/juanito-2-ojos-poster.jpg"
+                 muted loop playsinline preload="none" width="716" height="406"></video>
+          <figcaption>Mecanismo de los ojos movido por un servomotor.</figcaption>
+        </figure>
+        <figure class="j-alto">
+          <img src="media/juanito-3-dfplayer.jpg" width="751" height="1000"
+               alt="Arduino UNO R4 Minima conectado a un DFPlayer Mini en una mini protoboard roja y a un altavoz con caimanes.">
+          <figcaption>Conexión del DFPlayer Mini con el altavoz.</figcaption>
+        </figure>
+        <figure class="j-ancho">
+          <img src="media/juanito-4-concha.jpg" width="1600" height="1170"
+               alt="Proceso de la concha: modelado de la espiral en Rhino, pieza impresa en 3D con soportes y concha terminada con rejilla para el altavoz.">
+          <figcaption>Carcasa de la concha: modelado, impresión y pieza final.</figcaption>
+        </figure>
+        <figure class="g-esquema">
+          <img src="media/juanito-5-cangrejo.jpg" width="1600" height="1170"
+               alt="Proceso del cangrejo: prueba de ojos, render del cangrejo sobre su base, vista de laminado y pieza roja impresa con tenazas.">
+          <figcaption>Carcasa del cangrejo: prueba de ojos, modelado, laminado e impresión.</figcaption>
+        </figure>
+      </div>
+      <section class="cuerpo bom">
+        <h3 class="etiqueta">Componentes utilizados</h3>
+        <ul class="bom-lista">
+            <li>Arduino UNO R4 Minima</li>
+            <li>Arduino UNO R4 WiFi</li>
+            <li>Sensor ultrasónico HC-SR04</li>
+            <li>Servomotores SG90 (radar y ojos)</li>
+            <li>Módulo reproductor MP3 DFPlayer Mini</li>
+            <li>Tarjeta SD</li>
+            <li>Altavoz</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  <div class="cancha" aria-hidden="true"></div>
+
+  <!-- PROYECTO: MeowTech -->
+  <article class="proyecto" id="meowtech">
+    <div class="contenedor">
+
+      <header class="proyecto-cabecera">
+        <div>
+          <p class="placa-id"><span class="dz">U3</span><span class="seg">2025</span><span class="etiqueta">Proyecto</span></p>
+          <h2>MeowTech</h2>
+          <p class="bajada">Un juguete para gatitos solitarios.</p>
+        </div>
+        <figure class="portada" style="margin:0; background:#6b6b6e">
+          <img src="media/meowtech-portada.jpg" width="1600" height="1066"
+               alt="Carcasa morada inclinada con el logo MeowTech en relieve, una varilla de madera y un señuelo de plumas colgando de un hilo.">
+        </figure>
+      </header>
+
+      <dl class="ficha">
+        <div><dt class="etiqueta">Proyecto</dt><dd>Juguete interactivo y autónomo para gatos</dd></div>
+        <div><dt class="etiqueta">Sensor</dt><dd>LDR, en un circuito detector de sombra</dd></div>
+        <div><dt class="etiqueta">Equipo</dt><dd>Braulio Figueroa, Carlo Martínez, Bastián Solís</dd></div>
+        <div><dt class="etiqueta">Colaboración</dt><dd>Alanis Vásquez, Félix Rodríguez</dd></div>
+      </dl>
+
+      <section class="cuerpo sin-titulo">
+        <div>
+          <p>MeowTech es un juguete interactivo para gatos que pasan solos la mayor parte del tiempo, con espacios de juego poco recreativos, y que necesitan un dispositivo de entretención independiente y autónomo.</p>
+          <p>Concluimos que debía ser un objeto que se moviera solo, con la autonomía suficiente para que el gato pueda jugar con la menor intervención humana posible.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="concepto" aria-label="Problema y respuesta">
+      <div class="contenedor">
+        <div class="interior">
+          <div class="celda">
+            <p class="etiqueta">Problema</p>
+            <h4>Gatos solos</h4>
+            <p>Pasan gran parte del día sin compañía y con espacios de juego poco estimulantes. Un juguete común depende de que alguien lo mueva.</p>
+          </div>
+          <div class="celda">
+            <p class="etiqueta">Respuesta</p>
+            <h4>Movimiento autónomo</h4>
+            <p>Un motor le da movimiento al juguete y un sensor LDR detecta la presencia del gato por la sombra que proyecta. El circuito combina un detector de sombra con una variación de un circuito PWM.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="contenedor">
+      <div class="galeria">
+        <figure class="g-video">
+          <video src="media/meowtech-funcionando.mp4" poster="media/meowtech-funcionando-poster.jpg"
+                 controls playsinline preload="metadata" width="720" height="1280"></video>
+          <figcaption>MeowTech funcionando.</figcaption>
+        </figure>
+        <div class="g-texto">
+          <p>El sensor LDR detecta la sombra del gato y activa el motor, que mueve la varilla con el señuelo. La parte PWM del circuito regula la velocidad del motor.</p>
+          <a class="boton enlace" href="https://github.com/disenoUDP/dis8644-2025-1-proyectos/tree/main/00-examen/grupo-04" target="_blank" rel="noopener">Ver el desarrollo en GitHub ▶</a>
+        </div>
+
+        <figure class="g-esquema">
+          <img src="media/meowtech-0-esquematico.jpg" width="1031" height="487"
+               alt="Esquemático del circuito: LDR y amplificador LM324 como detector de sombra, temporizador 555 con potenciómetro de velocidad, y transistor IRLZ44N que controla el motor DC.">
+          <figcaption>Esquemático del circuito con el que se diseñó la placa.</figcaption>
+        </figure>
+        <figure class="g-completa">
+          <img src="media/meowtech-protoboard.jpg" width="1052" height="682"
+               alt="Primer prototipo en dos protoboards: potenciómetros, LEDs verdes, integrados y muchos cables de colores conectados a una batería de 9 V y a un motor DC con caimanes.">
+          <figcaption>Primer prototipo del circuito en protoboard.</figcaption>
+        </figure>
+        <figure class="g-h2">
+          <img src="media/meowtech-kicad-1.jpg" width="713" height="472"
+               alt="Diseño de la PCB en KiCad: contorno de la placa, pistas rojas y azules, y la ubicación de cada componente con sus nombres.">
+          <figcaption>Diseño de la PCB en KiCad: pistas y ubicación de componentes.</figcaption>
+        </figure>
+        <figure class="g-h2">
+          <img src="media/meowtech-kicad-2.jpg" width="1600" height="1201"
+               alt="Vista 3D de la placa en KiCad, verde, con resistencias, diodos, LEDs naranjos, integrados, conector de alimentación y regulador.">
+          <figcaption>Vista 3D de la placa en KiCad antes de fabricarla.</figcaption>
+        </figure>
+        <figure class="g-h2">
+          <img src="media/meowtech-1-placa.jpg" width="1052" height="682"
+               alt="PCB azul sin componentes, con serigrafía blanca que marca UMBRAL y VEL MOTOR.">
+          <figcaption>La placa recién fabricada.</figcaption>
+        </figure>
+        <figure class="g-h2">
+          <img src="media/meowtech-2-componentes.jpg" width="1052" height="682"
+               alt="La misma PCB con resistencias, LEDs rojos, zócalos para los integrados y un regulador.">
+          <figcaption>Componentes soldados.</figcaption>
+        </figure>
+        <figure class="g-h2">
+          <img src="media/meowtech-placa-potenciometros.jpg" width="1052" height="682"
+               alt="PCB azul con los potenciómetros de umbral y velocidad montados, los integrados en sus zócalos y cables conectados a los pines.">
+          <figcaption>Placa con los potenciómetros de umbral y velocidad montados.</figcaption>
+        </figure>
+        <figure class="g-h2">
+          <img src="media/meowtech-3-cableado.jpg" width="1052" height="682"
+               alt="PCB con dos potenciómetros conectada con caimanes a una batería de 9 V, un interruptor y un motor DC.">
+          <figcaption>Cableado de prueba con batería, interruptor y motor.</figcaption>
+        </figure>
+        <figure class="g-h2">
+          <img src="media/meowtech-4-carcasa-cableado.jpg" width="900" height="1200" style="object-position:50% 62%"
+               alt="Carcasa morada abierta con cables trenzados que van del panel frontal a la PCB.">
+          <figcaption>Montaje del circuito dentro de la carcasa impresa en 3D.</figcaption>
+        </figure>
+        <figure class="g-h2">
+          <img src="media/meowtech-5-carcasa-frente.jpg" width="1600" height="1066"
+               alt="Frente de la carcasa morada con interruptor rojo, conector de alimentación, dos potenciómetros y dos LEDs.">
+          <figcaption>Carcasa completa: interruptor, alimentación y potenciómetros.</figcaption>
+        </figure>
+      </div>
+      <section class="cuerpo bom">
+        <h3 class="etiqueta">Componentes utilizados</h3>
+        <ul class="bom-lista">
+            <li>Amplificador operacional LM324</li>
+            <li>Temporizador NE555</li>
+            <li>Transistor MOSFET IRLZ44N</li>
+            <li>Fotorresistencia LDR</li>
+            <li>Motor DC 9 V</li>
+            <li>Potenciómetros 500 kΩ</li>
+            <li>Resistencias 10 kΩ, 1 kΩ, 100 kΩ y 1 Ω</li>
+            <li>Condensadores cerámicos 104 (100 nF)</li>
+            <li>Diodos 1N4148</li>
+            <li>Diodos 1N4007</li>
+            <li>LEDs rojos 5 mm</li>
+            <li>Switch SPDT</li>
+            <li>Conector barrel jack 5,5 mm</li>
+            <li>Terminal blocks de 2 y 3 pines</li>
+            <li>Fuente de alimentación 5–9 V</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  <div class="cancha" aria-hidden="true"></div>
+
+  <!-- PROYECTO: La Voz de las Plantas -->
+  <article class="proyecto" id="la-voz-de-las-plantas">
+    <div class="contenedor">
+
+      <header class="proyecto-cabecera">
+        <div>
+          <p class="placa-id"><span class="dz">U4</span><span class="seg">2026</span><span class="etiqueta">Proyecto de examen</span></p>
+          <h2>La Voz de las Plantas</h2>
+          <p class="bajada">Una planta de menta que se ve y se escucha: su actividad eléctrica se convierte en imagen y sonido en tiempo real.</p>
+        </div>
+        <figure class="portada" style="margin:0; background:#3a3a32">
+          <img src="media/plantas-portada.jpg" width="419" height="583"
+               alt="Planta de menta en un macetero blanco con pinzas de cocodrilo conectadas a sus hojas, tallo y tierra, y cables que van hacia el circuito.">
+        </figure>
+      </header>
+
+      <dl class="ficha">
+        <div><dt class="etiqueta">Proyecto</dt><dd>Bio-sonificación y visualización generativa</dd></div>
+        <div><dt class="etiqueta">Sensor</dt><dd>4 electrodos en la planta y conversor ADS1115 de 16 bits</dd></div>
+        <div><dt class="etiqueta">Conexión</dt><dd>WiFi y MQTT (HiveMQ Cloud)</dd></div>
+        <div><dt class="etiqueta">Equipo</dt><dd>Braulio Figueroa, Marlen Soto, Luisa Toro, Marcela Zúñiga</dd></div>
+      </dl>
+
+      <section class="cuerpo sin-titulo">
+        <div>
+          <p>El proyecto busca hacer visible el mundo invisible de las plantas y darles una voz a través de la tecnología. Las plantas cambian sus micro-voltajes internos según lo que ocurre a su alrededor; La Voz de las Plantas lee esas variaciones y las traduce en una visualización generativa y un sonido que reaccionan en tiempo real.</p>
+          <p>Cuatro pinzas de cocodrilo funcionan como electrodos en distintas partes de una planta de menta: hoja grande, hoja pequeña, tallo y tierra. La planta actúa como una antena biológica: basta con acercar la mano para que la señal cambie.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="concepto" aria-label="Concepto">
+      <div class="contenedor">
+        <div class="interior">
+          <div class="celda">
+            <p class="etiqueta">Idea</p>
+            <h4>Darle voz a una planta</h4>
+            <p>La planta no es solo un sensor: es un organismo con partes que responden de forma distinta. Por eso se mide en cuatro puntos y cada uno tiene su propia onda, su propio color y su propio sonido.</p>
+          </div>
+          <div class="celda">
+            <p class="etiqueta">Sistema</p>
+            <h4>De la hoja al navegador</h4>
+            <p>Planta, ADS1115 y Arduino UNO R4 WiFi publican las lecturas por MQTT. El navegador las recibe y genera la imagen con p5.js y el sonido con Web Audio API.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="contenedor">
+      <div class="galeria">
+        <figure class="g-video">
+          <video src="media/plantas-prueba.mp4" poster="media/plantas-prueba-poster.jpg"
+                 controls playsinline preload="metadata" width="720" height="1280"></video>
+          <figcaption>Video de prueba: la visualización reacciona a la señal de la planta.</figcaption>
+        </figure>
+        <div class="g-texto">
+          <p>Un módulo ADS1115 de 16 bits lee los micro-voltajes de los cuatro electrodos y el Arduino UNO R4 WiFi los publica por MQTT en HiveMQ Cloud. Para presentar en sala, el Arduino crea su propia red WiFi y funciona sin internet.</p>
+          <p>En el navegador, p5.js dibuja un núcleo orgánico con cuatro capas de color, una por electrodo, y Web Audio API genera un oscilador por cada una: del silencio a un drone grave, y luego a timbres más agudos y ásperos según la actividad.</p>
+          <a class="boton enlace" href="https://github.com/brauliofigueroa2001/dis9079-2026-1/tree/main/00-examen/grupo-7" target="_blank" rel="noopener">Ver el desarrollo en GitHub ▶</a>
+        </div>
+      </div>
+
+      <section class="cuerpo bom">
+        <h3 class="etiqueta">Componentes utilizados</h3>
+        <ul class="bom-lista">
+            <li>Arduino UNO R4 WiFi</li>
+            <li>Módulo ADS1115 (conversor ADC de 16 bits)</li>
+            <li>Pinzas de cocodrilo (electrodos)</li>
+            <li>Cables jumper macho-macho</li>
+            <li>Cable flexible 24 AWG</li>
+            <li>Protoboard</li>
+            <li>Planta de menta</li>
+            <li>Cable USB-C</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  <div class="cancha" aria-hidden="true"></div>
+
+  <!-- SOBRE MÍ -->
+  <section class="sobre-mi" id="sobre-mi">
+    <div class="contenedor">
+      <div class="cuerpo">
+        <div>
+          <h2 class="rotulo">Sobre mí</h2>
+        </div>
+        <div>
+          <p>Actualmente curso cuarto año de la carrera de Diseño. En mis primeros años me especialicé en diseño gráfico, área en la que desarrollé conocimientos en diseño editorial, tipografía y branding.</p>
+          <p>Desde 2025 he orientado mi formación hacia la electrónica y la programación, participando en diversos proyectos que integran ambas disciplinas. En este ámbito cuento con conocimientos en diseño de interfaces electrónicas, lectura e interpretación de esquemáticos, diseño de placas PCB en KiCad y soldadura de componentes. Programo en C++ sobre Arduino, trabajando con distintos sensores y actuadores, y cuento además con conocimientos en Raspberry Pi. También he desarrollado proyectos de comunicación inalámbrica (IoT), conectando dispositivos por WiFi a la plataforma Adafruit IO mediante el protocolo MQTT.</p>
+          <p>Me interesa el diseño desde un enfoque experimental, artístico y reflexivo, sin perder de vista su utilidad para un usuario determinado. Me atrae la tecnología en sus distintas formas: la interacción humano-computadora, los juguetes electrónicos y el mundo de los sintetizadores y el sonido electrónico análogo. A futuro, me interesa profundizar en el diseño sonoro.</p>
+          <p>Documento mi trabajo e investigación en GitHub, utilizando Markdown como formato de registro.</p>
+          <p>También me interesa la literatura: leo y releo de forma constante, en especial narrativa y poesía. Es una parte esencial de quien soy y, muchas veces, el punto de partida conceptual de lo que diseño.</p>
+          <ul class="habilidades" aria-label="Herramientas">
+            <li class="seg">KiCad</li><li class="seg">C++</li><li class="seg">Arduino</li><li class="seg">Raspberry Pi</li><li class="seg">MQTT</li><li class="seg">Markdown</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="contacto" id="contacto">
+    <div class="contenedor">
+      <div class="cuerpo">
+        <h2 class="rotulo">Contacto</h2>
+        <div class="consola">
+          <span class="etiqueta">Correo</span>
+          <div class="consola-fila">
+            <span class="lcd-texto" id="correo">braulio.figueroa@mail.udp.cl</span>
+            <button type="button" class="boton amarillo" id="copiar-correo">Copiar</button>
+          </div>
+          <span class="etiqueta">GitHub</span>
+          <div class="consola-fila">
+            <span class="lcd-texto">brauliofigueroa2001</span>
+            <a class="boton azul" href="https://github.com/brauliofigueroa2001" target="_blank" rel="noopener">Abrir ▶</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="franja-pila" id="franja-pila" aria-hidden="true"><canvas id="pila"></canvas></div>
+<footer class="pie contenedor">
+  <div class="rejilla" aria-hidden="true" style="padding-top:0"><span></span><span></span><span></span></div>
+  <div class="placa-final">
+    <a href="#inicio">Volver arriba ▲</a>
+  </div>
+</footer>
+
+<script>
+{
+  /* ---------- Sonido: bips cuadrados, parten apagados ---------- */
+  let sonidoOn = false, ctx = null;
+  try { sonidoOn = localStorage.getItem('sonido') === '1'; } catch (e) {}
+  const botonSonido = document.getElementById('sonido');
+  const textoSonido = document.getElementById('sonido-texto');
+  function marcarSonido() {
+    botonSonido.setAttribute('aria-pressed', String(sonidoOn));
+    textoSonido.textContent = sonidoOn ? 'Sound on' : 'Sound off';
+  }
+  marcarSonido();
+  function bip(f, dur) {
+    if (!sonidoOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square'; o.frequency.value = f; g.gain.value = 0.035;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + (dur || 0.06));
+    } catch (e) {}
+  }
+  botonSonido.addEventListener('click', () => {
+    sonidoOn = !sonidoOn;
+    marcarSonido();
+    try { localStorage.setItem('sonido', sonidoOn ? '1' : '0'); } catch (e) {}
+    bip(990);
+  });
+  document.querySelectorAll('[data-nota]').forEach(b => b.addEventListener('click', () => bip(+b.dataset.nota)));
+  document.querySelectorAll('.fila').forEach(f => f.addEventListener('mouseenter', () => bip(1320, 0.025)));
+  /* Al dar play a un proyecto del índice: arpegio de inicio, como un juego que parte */
+  document.querySelectorAll('.fila').forEach(f => f.addEventListener('click', () => {
+    [523, 659, 784, 1047].forEach((nota, i) => setTimeout(() => bip(nota, 0.07), i * 75));
+  }));
+  document.querySelectorAll('.enlace, #copiar-correo, .intro-texto .boton, .consola .boton').forEach(b => b.addEventListener('click', () => bip(880)));
+
+  /* ---------- Interruptor de tema ---------- */
+  const raiz = document.documentElement, tema = document.getElementById('tema');
+  const oscuroSistema = window.matchMedia('(prefers-color-scheme: dark)');
+  let guardado = null;
+  try { guardado = localStorage.getItem('tema'); } catch (e) {}
+  if (guardado === 'dark' || guardado === 'light') raiz.dataset.theme = guardado;
+  function esOscuro() { return raiz.dataset.theme ? raiz.dataset.theme === 'dark' : oscuroSistema.matches; }
+  let colorLibro = '31,40,25';
+  function marcarTema() {
+    tema.setAttribute('aria-checked', String(esOscuro()));
+    colorLibro = esOscuro() ? '239,235,224' : '31,40,25';
+  }
+  marcarTema();
+  oscuroSistema.addEventListener && oscuroSistema.addEventListener('change', marcarTema);
+  tema.addEventListener('click', () => {
+    const nuevo = esOscuro() ? 'light' : 'dark';
+    raiz.dataset.theme = nuevo;
+    try { localStorage.setItem('tema', nuevo); } catch (e) {}
+    marcarTema(); bip(330);
+  });
+
+  /* ---------- Pantalla LCD: fuente de matriz 5x7 ---------- */
+  const F = {A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,17,25,21,19,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],Y:[17,17,17,10,4,4,4],Z:[31,1,2,4,8,16,31],'0':[14,17,19,21,25,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,2,4,8,31],'3':[31,2,4,2,1,17,14],'4':[2,6,10,18,31,2,2],'5':[31,16,30,1,1,17,14],'6':[6,8,16,30,17,17,14],'7':[31,1,2,4,8,8,8],'8':[14,17,17,14,17,17,14],'9':[14,17,17,15,1,2,12],' ':[0,0,0,0,0,0,0]};
+  const paginas = [
+    { lineas: ['BRAULIO', 'FIGUEROA'], ir: '#proyectos' },
+    { lineas: ['U1 2025', 'MAQUINA', 'ASOMBROSA'], ir: '#maquina-asombrosa' },
+    { lineas: ['U2 2025', 'JUANITO', 'LA JAIBA'], ir: '#juanito-la-jaiba' },
+    { lineas: ['U3 2025', 'MEOWTECH'], ir: '#meowtech' },
+    { lineas: ['U4 2026', 'LA VOZ DE', 'LAS PLANTAS'], ir: '#la-voz-de-las-plantas' }
+  ];
+  const lcd = document.getElementById('lcd'), filas = document.querySelectorAll('.fila'), pista = document.getElementById('pista');
+  const dpr = window.devicePixelRatio || 1;
+  let g, W = 0, H = 0, P = 6, cols = 0, filasLcd = 0, prendidos = new Uint8Array(0), actual = 0, mx = -99, my = -99, sucio = true;
+
+  function componer() {
+    const L = paginas[actual].lineas;
+    let maxc = 0; L.forEach(s => { maxc = Math.max(maxc, s.length * 6 - 1); });
+    const alto = L.length * 7 + (L.length - 1) * 2;
+    P = Math.max(3, Math.floor(Math.min(W / (maxc + 4), H / (alto + 3))));
+    cols = Math.floor(W / P); filasLcd = Math.floor(H / P);
+    prendidos = new Uint8Array(cols * filasLcd);
+    const r0 = Math.floor((filasLcd - alto) / 2);
+    L.forEach((s, k) => {
+      const c0 = Math.floor((cols - (s.length * 6 - 1)) / 2), ry = r0 + k * 9;
+      for (let j = 0; j < s.length; j++) {
+        const gl = F[s[j]] || F[' '];
+        for (let yy = 0; yy < 7; yy++) for (let xx = 0; xx < 5; xx++) {
+          if (gl[yy] & (16 >> xx)) {
+            const cc = c0 + j * 6 + xx, rr = ry + yy;
+            if (cc >= 0 && cc < cols && rr >= 0 && rr < filasLcd) prendidos[rr * cols + cc] = 1;
+          }
+        }
+      }
+    });
+    sucio = true;
+  }
+  function ajustar() {
+    W = lcd.clientWidth; H = lcd.clientHeight;
+    lcd.width = Math.round(W * dpr); lcd.height = Math.round(H * dpr);
+    g = lcd.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    componer();
+  }
+  function dibujar() {
+    if (sucio && g) {
+      sucio = false;
+      g.clearRect(0, 0, W, H);
+      const ox = (W - cols * P) / 2, oy = (H - filasLcd * P) / 2, gap = Math.max(1, Math.round(P * 0.14));
+      for (let r = 0; r < filasLcd; r++) for (let k = 0; k < cols; k++) {
+        const px = ox + k * P, py = oy + r * P, on = prendidos[r * cols + k];
+        const cerca = !on && Math.hypot(px + P / 2 - mx, py + P / 2 - my) < P * 2.4;
+        g.fillStyle = on ? '#1f2819' : (cerca ? 'rgba(31,40,25,.38)' : 'rgba(31,40,25,.07)');
+        g.fillRect(px + gap / 2, py + gap / 2, P - gap, P - gap);
+      }
+    }
+    requestAnimationFrame(dibujar);
+  }
+  lcd.addEventListener('mousemove', e => { const r = lcd.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; sucio = true; });
+  lcd.addEventListener('mouseleave', () => { mx = my = -99; sucio = true; });
+  const ro = new ResizeObserver(ajustar); ro.observe(lcd);
+
+  function mostrar(i) {
+    actual = (i + paginas.length) % paginas.length;
+    componer();
+    filas.forEach((f, k) => f.classList.toggle('sel', k === actual - 1));
+    lcd.setAttribute('aria-label', 'Pantalla LCD: ' + paginas[actual].lineas.join(' '));
+    pista.textContent = actual ? 'Aprieta A para abrir' : 'Usa la cruceta o las flechas ← →';
+  }
+  document.querySelectorAll('[data-paso]').forEach(b => b.addEventListener('click', () => { mostrar(actual + (+b.dataset.paso)); bip(actual % 2 ? 660 : 880); }));
+  document.getElementById('boton-a').addEventListener('click', () => {
+    bip(523, 0.05); setTimeout(() => bip(784, 0.08), 70);
+    const destino = document.querySelector(paginas[actual].ir);
+    if (destino) destino.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  const aparato = document.getElementById('aparato');
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    const r = aparato.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    if (e.key === 'ArrowRight') { mostrar(actual + 1); bip(660); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { mostrar(actual - 1); bip(880); e.preventDefault(); }
+  });
+  requestAnimationFrame(dibujar);
+
+
+  /* ---------- Segmentos fantasma en números LCD ---------- */
+  document.querySelectorAll('.fila .seg, .placa-id .seg, .marcador .seg').forEach(el => {
+    const t = el.textContent.trim();
+    if (!/^[0-9]+$/.test(t)) return;
+    el.innerHTML = '<span class="fantasma" aria-hidden="true">' + '8'.repeat(t.length) + '</span><span class="valor">' + t + '</span>';
+  });
+
+  /* ---------- Libros en pixel art ----------
+     Caen cerrados por los márgenes; al pasar el cursor se abren y toman color;
+     al llegar al final de la página se apilan de lado en el pie. */
+  const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PXL = 4;
+  const COLORES = [['#D0342C', '#9e2620', '#f08a7a'], ['#3F8F5A', '#2c6a41', '#8fd0a2'], ['#2F6EC4', '#22508f', '#8db6ec']];
+  const BASE = { o: '#1f2021', p: '#F7F3E6', l: '#c9c2ae', r: '#E8B923', t: '#1f2021' };
+  const TENUE = { o: .24, s: .2, c: .13, h: .09, p: .06, l: .1, r: .18, t: .22 };
+  const C10 = 'c'.repeat(10);
+  const CERRADO = [
+    '.' + 'o'.repeat(13) + '..', 'ohs' + C10 + 'oo.', 'oss' + C10 + 'opo',
+    'osscppppppppcolo', 'osscpttttttpcopo', 'osscpttttpppcolo', 'osscppppppppcopo',
+    'oss' + C10 + 'olo', 'ohs' + C10 + 'opo', 'oss' + C10 + 'olo', 'oss' + C10 + 'opo',
+    'oss' + C10 + 'olo', 'ohs' + C10 + 'opo', 'o'.repeat(14) + 'lo',
+    '.olplplprrrplppo', '..oooooorrroooo.', '........rrr.....', '........r.r.....'
+  ];
+  const ABIERTO = ['.' + 'o'.repeat(7) + '.' + 'o'.repeat(7) + '.'];
+  for (let i = 1; i <= 7; i++) ABIERTO.push(i % 2 ? 'o' + 'p'.repeat(7) + 'o' + 'p'.repeat(7) + 'o' : 'opllllppoppllllpo');
+  ABIERTO.push('o' + 'c'.repeat(15) + 'o', '.' + 'o'.repeat(15) + '.');
+  function lomo(w) {
+    const t = Math.max(3, Math.floor(w * .3)), pre = Math.floor((w - 2 - t) / 2), post = w - 3 - pre - t;
+    return ['o'.repeat(w), 'oh' + 'c'.repeat(pre - 1) + 'p'.repeat(t) + 'c'.repeat(post) + 'ho',
+      'oh' + 'c'.repeat(pre - 1) + 't'.repeat(t) + 'c'.repeat(post) + 'ho', 'oh' + 'c'.repeat(w - 4) + 'ho', 'o'.repeat(w)];
+  }
+  function pintar(ctx2, spr, x, y, color) {
+    for (let ry = 0; ry < spr.length; ry++) {
+      const fila = spr[ry];
+      for (let rx = 0; rx < fila.length; rx++) {
+        const ch = fila[rx];
+        if (ch === '.') continue;
+        ctx2.fillStyle = color
+          ? (ch === 'c' ? color[0] : ch === 's' ? color[1] : ch === 'h' ? color[2] : BASE[ch])
+          : 'rgba(' + colorLibro + ',' + TENUE[ch] + ')';
+        ctx2.fillRect(x + rx * PXL, y + ry * PXL, PXL - .6, PXL - .6);
+      }
+    }
+  }
+  const azar = a => a[Math.floor(Math.random() * a.length)];
+  const ANCHO_LIBRO = ABIERTO[0].length * PXL, ALTO_LIBRO = CERRADO.length * PXL;
+
+  /* Pila del pie: a todo el ancho de la página */
+  const cPila = document.getElementById('pila'), gP = cPila.getContext('2d');
+  let PW = 0, PH = 0, pila = {}, asentados = [], bajando = [], sembrada = false;
+  const altoEn = (cx, w) => { let m = 0; for (let i = cx; i < cx + w; i++) m = Math.max(m, pila[i] || 0); return m; };
+  /* En las orillas (fuera del contenido) las torres crecen sin tope por los márgenes;
+     bajo el contenido, la pila se queda en su franja para no tapar información */
+  const franja = document.getElementById('franja-pila');
+  function limiteEn(cx, w) {
+    const izq = Math.max(0, (PW - 1160) / 2), der = PW - izq, x0 = cx * PXL, x1 = (cx + w) * PXL;
+    return (x1 <= izq || x0 >= der) ? Math.floor(PH / PXL) : Math.floor(franja.clientHeight * .65 / PXL);
+  }
+  const cabe = (cx, w) => altoEn(cx, w) + 5 <= limiteEn(cx, w);
+  /* Si una columna está llena, el libro busca el hueco más cercano; si no hay, no se apila */
+  function buscarHueco(cx, w) {
+    const cols = Math.floor(PW / PXL);
+    for (let d = 0; d <= 60; d += 4) for (const sg of d ? [-1, 1] : [1]) {
+      const c = cx + d * sg;
+      if (c >= 0 && c + w <= cols && cabe(c, w)) return c;
+    }
+    return -1;
+  }
+  function asentar(b) {
+    const top = altoEn(b.cx, b.w) + 5;
+    b.y = PH - top * PXL;
+    for (let i = b.cx; i < b.cx + b.w; i++) pila[i] = top;
+    asentados.push(b);
+  }
+  function dibujarPila() {
+    gP.clearRect(0, 0, PW, PH);
+    /* Solo se dibuja en los márgenes y en la franja de abajo: nunca detrás del contenido */
+    const izq = Math.max(0, (PW - 1160) / 2), der = PW - izq, techo = PH - franja.clientHeight;
+    gP.save();
+    gP.beginPath();
+    gP.rect(0, 0, izq, PH); gP.rect(der, 0, PW - der, PH); gP.rect(0, techo, PW, PH - techo);
+    gP.clip();
+    asentados.forEach(b => pintar(gP, b.spr, b.cx * PXL, b.y, b.color));
+    bajando.forEach(b => pintar(gP, b.spr, b.cx * PXL, b.y, b.color));
+    gP.restore();
+  }
+  function sembrar() {
+    const cols = Math.floor(PW / PXL), contenido = Math.min(PW, 1120), x0 = Math.floor((PW - contenido) / 2 / PXL);
+    const n = Math.max(4, Math.floor(contenido / 95));
+    for (let i = 0; i < n; i++) {
+      const w = 13 + Math.floor(Math.random() * 6);
+      const cx = Math.min(cols - w - 1, x0 + 2 + Math.floor(Math.random() * Math.max(1, contenido / PXL - w - 4)));
+      bajando.push({ cx, w, spr: lomo(w), y: PH - franja.clientHeight - 30 - i * 45, color: azar(COLORES) });
+    }
+    sembrada = true;
+  }
+  function ajustarPila() {
+    PW = cPila.clientWidth; PH = cPila.clientHeight;
+    cPila.width = Math.round(PW * dpr); cPila.height = Math.round(PH * dpr);
+    gP.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pila = {}; asentados = []; bajando = []; sembrada = false;
+    if (reducir) { sembrar(); bajando.forEach(asentar); bajando = []; }
+    dibujarPila();
+  }
+  ajustarPila();
+  function animarPila() {
+    bajando = bajando.filter(b => {
+      b.y += 1.8;
+      if (!cabe(b.cx, b.w)) { const h = buscarHueco(b.cx, b.w); if (h < 0) return false; b.cx = h; }
+      if (b.y >= PH - (altoEn(b.cx, b.w) + 5) * PXL) { asentar(b); return false; }
+      return true;
+    });
+    dibujarPila();
+    if (bajando.length) requestAnimationFrame(animarPila);
+  }
+  if (!reducir && 'IntersectionObserver' in window) {
+    const obsPila = new IntersectionObserver(en => {
+      if (en[0].isIntersecting && !sembrada) { sembrar(); requestAnimationFrame(animarPila); }
+    }, { threshold: .2 });
+    obsPila.observe(franja);
+  }
+
+  /* Libros que caen por los márgenes (solo si hay espacio libre a los lados) */
+  const cLib = document.getElementById('libros');
+  let gL, LW = 0, LH = 0, margen = 0, cayendo = [], hayMargen = false, cx0 = -999, cy0 = -999;
+  function libroNuevo(izq) {
+    const libre = Math.max(0, margen - ANCHO_LIBRO - 16);
+    return {
+      x: izq ? 8 + Math.random() * libre : LW - margen + 8 + Math.random() * libre,
+      y: -ALTO_LIBRO - Math.random() * 500, v: .35 + Math.random() * .3,
+      izq, abierto: false, color: azar(COLORES)
+    };
+  }
+  function ajustarLibros() {
+    LW = window.innerWidth; LH = window.innerHeight;
+    cLib.width = Math.round(LW * dpr); cLib.height = Math.round(LH * dpr);
+    gL = cLib.getContext('2d'); gL.setTransform(dpr, 0, 0, dpr, 0, 0);
+    margen = Math.floor((LW - 1160) / 2);
+    hayMargen = margen >= 90 && !reducir;
+    cayendo = [];
+    if (hayMargen) for (let i = 0; i < 6; i++) { const b = libroNuevo(i % 2 === 0); b.y = Math.random() * LH; cayendo.push(b); }
+  }
+  window.addEventListener('resize', () => { ajustarLibros(); ajustarPila(); });
+  ajustarLibros();
+  window.addEventListener('mousemove', e => { cx0 = e.clientX; cy0 = e.clientY; }, { passive: true });
+  function animarLibros() {
+    gL.clearRect(0, 0, LW, LH);
+    if (!hayMargen) { requestAnimationFrame(animarLibros); return; }
+    const rp = cPila.getBoundingClientRect(), pilaVisible = rp.top < LH && rp.bottom > 0;
+    let cambioPila = false;
+    cayendo.forEach((b, i) => {
+      b.y += b.v;
+      const spr = b.abierto ? ABIERTO : CERRADO, ancho = spr[0].length * PXL, alto = spr.length * PXL;
+      /* Al pasar el cursor: se abre y toma color */
+      if (!b.abierto && cx0 >= b.x && cx0 <= b.x + ancho && cy0 >= b.y && cy0 <= b.y + alto) {
+        b.abierto = true; b.v *= .55; bip(1568, .03); setTimeout(() => bip(2093, .04), 50);
+      }
+      /* Al llegar a la pila del pie: aterriza de lado */
+      if (pilaVisible) {
+        const w = 15, cx = buscarHueco(Math.max(0, Math.min(Math.floor(PW / PXL) - w, Math.floor((b.x - rp.left) / PXL))), w);
+        const suelo = cx < 0 ? Infinity : rp.top + PH - (altoEn(cx, w) + 5) * PXL;
+        if (cx >= 0 && b.y + alto >= suelo) {
+          asentar({ cx, w, spr: lomo(w), color: b.color });
+          cayendo[i] = libroNuevo(b.izq); cambioPila = true;
+          return;
+        }
+      }
+      if (b.y > LH + 20) { cayendo[i] = libroNuevo(b.izq); return; }
+      pintar(gL, spr, b.x, b.y, b.abierto ? b.color : null);
+    });
+    if (cambioPila) dibujarPila();
+    requestAnimationFrame(animarLibros);
+  }
+  if (!reducir) requestAnimationFrame(animarLibros);
+  oscuroSistema.addEventListener && oscuroSistema.addEventListener('change', dibujarPila);
+
+  /* ---------- Videos de proceso: se reproducen solo en pantalla ---------- */
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bucles = document.querySelectorAll('video.bucle');
+  if (quieto || !('IntersectionObserver' in window)) {
+    bucles.forEach(v => { v.controls = true; });
+  } else {
+    const obsVideos = new IntersectionObserver(entradas => {
+      entradas.forEach(en => { if (en.isIntersecting) en.target.play().catch(() => {}); else en.target.pause(); });
+    }, { threshold: 0.35 });
+    bucles.forEach(v => obsVideos.observe(v));
+  }
+
+  /* ---------- Copiar correo ---------- */
+  const botonCopiar = document.getElementById('copiar-correo'), correo = document.getElementById('correo');
+  function seleccionar() {
+    const rango = document.createRange(); rango.selectNodeContents(correo);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rango);
+    botonCopiar.textContent = 'Seleccionado';
+  }
+  botonCopiar.addEventListener('click', () => {
+    const texto = correo.textContent.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(() => {
+        botonCopiar.textContent = 'Copiado';
+        setTimeout(() => { botonCopiar.textContent = 'Copiar'; }, 2000);
+      }).catch(seleccionar);
+    } else { seleccionar(); }
+  });
+}
+</script>
+</body>
+</html>
